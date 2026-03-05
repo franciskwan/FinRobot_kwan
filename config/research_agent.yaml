@@ -1,0 +1,16 @@
+default_model: research_default
+markets:
+  - US
+  - HK
+output_dir: artifacts/reports
+disclaimer_mode: strict_non_advisory
+data_provider: yfinance_free
+template_path: finrobot_research/templates/report.md.j2
+litellm:
+  base_url: http://127.0.0.1:4000/v1
+  timeout_seconds: 120
+model_aliases:
+  research_default:
+    - research_default
+    - gemini_fallback_fast
+    - gemini_fallback_quality

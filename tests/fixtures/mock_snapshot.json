@@ -1,0 +1,18 @@
+{
+  "ticker": "NVDA",
+  "market": "US",
+  "symbol": "NVDA",
+  "as_of_date": "2026-03-05",
+  "company_name": "NVIDIA Corporation",
+  "currency": "USD",
+  "last_close": 110.15,
+  "return_1m_pct": 5.42,
+  "return_3m_pct": 12.88,
+  "market_cap": 2700000000000,
+  "trailing_pe": 61.7,
+  "summary": "NVIDIA designs and supplies graphics and accelerated computing products.",
+  "headlines": [
+    "NVIDIA announces new AI server partnerships",
+    "Semiconductor demand remains resilient in data center segment"
+  ]
+}

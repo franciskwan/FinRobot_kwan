@@ -1,6 +1,8 @@
 OAI_CONFIG_LIST
 PERSONAL_KEYS
 config_api_keys
+.env
+.venv/
 __pycache__/
 .ipynb_checkpoints/
 .cache/
@@ -15,3 +17,4 @@ projects/
 dist/
 tmp/
 filings/
+artifacts/

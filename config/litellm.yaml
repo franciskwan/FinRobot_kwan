@@ -1,0 +1,26 @@
+model_list:
+  - model_name: research_default
+    litellm_params:
+      model: gemini/gemini-3-flash
+      api_key: os.environ/GEMINI_API_KEY
+      rpm: 120
+      timeout: 120
+  - model_name: gemini_fallback_fast
+    litellm_params:
+      model: gemini/gemini-2.0-flash
+      api_key: os.environ/GEMINI_API_KEY
+      rpm: 120
+      timeout: 120
+  - model_name: gemini_fallback_quality
+    litellm_params:
+      model: gemini/gemini-2.5-pro
+      api_key: os.environ/GEMINI_API_KEY
+      rpm: 60
+      timeout: 180
+
+router_settings:
+  fallbacks:
+    - research_default: ["gemini_fallback_fast", "gemini_fallback_quality"]
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
