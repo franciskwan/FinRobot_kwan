@@ -4,8 +4,10 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
+import pytest
+
+from finrobot_research._mocks import MockDataSource
 from finrobot_research.config import ResearchAgentConfig, STRICT_NON_ADVISORY_DISCLAIMER
-from finrobot_research.data_sources import MarketSnapshot
 from finrobot_research.pipeline import ReportInput, run_research_report
 
 
@@ -33,28 +35,6 @@ class FakeLLMClient:
         )
 
 
-class FakeDataSource:
-    def fetch_snapshot(self, ticker: str, market: str) -> MarketSnapshot:
-        payload = json.loads(Path("tests/fixtures/mock_snapshot.json").read_text(encoding="utf-8"))
-        payload["ticker"] = ticker
-        payload["market"] = market
-        return MarketSnapshot(
-            ticker=payload["ticker"],
-            market=payload["market"],
-            normalized_symbol=payload["symbol"],
-            as_of_date=payload["as_of_date"],
-            company_name=payload["company_name"],
-            currency=payload["currency"],
-            last_close=payload["last_close"],
-            return_1m_pct=payload["return_1m_pct"],
-            return_3m_pct=payload["return_3m_pct"],
-            market_cap=payload["market_cap"],
-            trailing_pe=payload["trailing_pe"],
-            summary=payload["summary"],
-            headlines=payload["headlines"],
-        )
-
-
 def test_report_generation_mock_path(tmp_path: Path) -> None:
     config = ResearchAgentConfig(
         default_model="research_default",
@@ -77,7 +57,7 @@ def test_report_generation_mock_path(tmp_path: Path) -> None:
             model_alias="research_default",
         ),
         config=config,
-        data_source=FakeDataSource(),
+        data_source=MockDataSource(),
         llm_client=FakeLLMClient(),
     )
     markdown = Path(output.markdown_path).read_text(encoding="utf-8")
@@ -101,7 +81,7 @@ def test_unsupported_market_rejected(tmp_path: Path) -> None:
         litellm_timeout_seconds=30,
         model_aliases={},
     )
-    try:
+    with pytest.raises(ValueError, match="Unsupported market"):
         run_research_report(
             report_input=ReportInput(
                 ticker="7203",
@@ -109,9 +89,6 @@ def test_unsupported_market_rejected(tmp_path: Path) -> None:
                 as_of_date="2026-03-05",
             ),
             config=config,
-            data_source=FakeDataSource(),
+            data_source=MockDataSource(),
             llm_client=FakeLLMClient(),
         )
-        raise AssertionError("Expected ValueError for unsupported market")
-    except ValueError as exc:
-        assert "Unsupported market" in str(exc)
